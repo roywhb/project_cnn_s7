@@ -1,1 +1,12 @@
 .venv
+
+# Course material (not versioned)
+Courses/
+
+# Personal revision notebook
+revision_jason.ipynb
+
+# Dataset and training artifacts
+data/
+models/
+*.keras
