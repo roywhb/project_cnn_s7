@@ -4,9 +4,9 @@ Download the Fruits-360 dataset (100x100 version) into data/fruits-360/.
 Usage (from the project folder):
     python download_data.py
 
-Result:
-    data/fruits-360/Training/<fruit folders>/*.jpg
-    data/fruits-360/Test/<fruit folders>/*.jpg
+Result (all fruits and varieties of the dataset, one folder per variety):
+    data/fruits-360/Training/<variety folders>/*.jpg     e.g. Training/Apple Golden 1/
+    data/fruits-360/Test/<variety folders>/*.jpg
 
 How it works:
     The Kaggle archive is a single 9.6 GB zip that contains several versions of the
@@ -15,7 +15,8 @@ How it works:
     each file is stored inside the archive. So we:
       1. read that table of contents (a few MB),
       2. download only the part of the archive that contains the files we need,
-      3. extract those files.
+      3. extract those files,
+      4. fix one folder whose name is spelled differently in Training and Test.
 
     If the download is interrupted, run the script again: it resumes where it stopped.
 
@@ -211,9 +212,29 @@ def extract(archive, wanted):
     print()
 
 
+def fix_folder_names():
+    """Step 4: make Test folder names match Training folder names.
+
+    Each folder is a class, so its name must be identical in Training and Test.
+    The dataset has one inconsistency: "BlackBerry 4" in Training but "Blackberry 4" in Test.
+    We rename the Test folder to the Training spelling (only if they differ by upper/lower case).
+    """
+    train_dir = os.path.join(OUTPUT_DIR, "Training")
+    test_dir = os.path.join(OUTPUT_DIR, "Test")
+    train_names = {name.lower(): name for name in os.listdir(train_dir)}
+
+    for test_name in os.listdir(test_dir):
+        train_name = train_names.get(test_name.lower())
+        if train_name is not None and train_name != test_name:
+            os.rename(os.path.join(test_dir, test_name), os.path.join(test_dir, train_name))
+            print(f'Renamed Test folder "{test_name}" -> "{train_name}" to match Training.')
+
+
 def main():
     if os.path.isdir(os.path.join(OUTPUT_DIR, "Training")) and os.path.isdir(os.path.join(OUTPUT_DIR, "Test")):
-        print(f"{OUTPUT_DIR}/Training and Test already exist. Delete {OUTPUT_DIR} to download again.")
+        print(f"{OUTPUT_DIR}/Training and Test already exist, nothing to download. "
+              f"(Delete {OUTPUT_DIR} to download again.)")
+        fix_folder_names()
         return
 
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -235,6 +256,7 @@ def main():
     extract(archive, wanted)
 
     os.remove(PARTIAL_FILE)
+    fix_folder_names()
     print(f"Done! Dataset is in {OUTPUT_DIR}/")
 
 
