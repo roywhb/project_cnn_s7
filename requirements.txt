@@ -1,0 +1,10 @@
+# Deep learning
+keras>=3.0
+tensorflow>=2.16      # backend that Keras runs on
+
+# Data + plots
+numpy
+matplotlib
+
+# Lets VS Code / Jupyter run the notebook with this venv
+ipykernel
